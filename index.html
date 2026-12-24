@@ -19,7 +19,9 @@
         --ink-soft: #4a4842;
         --rule: #d8d5cc;
         --rule-strong: #141310;
-        --accent: #ff4d00;
+        --accent: #ce3e00;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --fast: 220ms;
         --hover-bg: #141310;
         --hover-ink: #fbfaf7;
         color-scheme: light;
@@ -27,6 +29,7 @@
       @media (prefers-color-scheme: dark) {
         :root {
           --paper: #131210;
+          --accent: #ff7738;
           --ink: #f2f0e9;
           --ink-soft: #a8a49a;
           --rule: #33312c;
@@ -110,13 +113,7 @@
       h1.display .line { display: block; }
       h1.display .period { color: var(--accent); }
       .hero-sub {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 24px;
         margin-top: clamp(32px, 5vw, 64px);
-      }
-      @media (min-width: 860px) {
-        .hero-sub { grid-template-columns: 7fr 5fr; gap: 48px; }
       }
       .hero-sub .lede {
         margin: 0;
@@ -171,12 +168,13 @@
         grid-template-columns: 44px 1fr;
         grid-template-areas:
           "no title"
+          "no client"
           "no desc";
         column-gap: 16px;
         row-gap: 4px;
         padding: 20px 8px 20px 0;
         border-bottom: 1px solid var(--rule);
-        transition: background-color 160ms ease, color 160ms ease, padding-left 160ms ease;
+        transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
       }
       @media (min-width: 860px) {
         .work-row {
@@ -190,7 +188,6 @@
       .work-row:hover, .work-row:focus-within {
         background: var(--hover-bg);
         color: var(--hover-ink);
-        padding-left: 12px;
       }
       .work-row .no {
         grid-area: no;
@@ -209,36 +206,24 @@
       }
       .work-row .client {
         grid-area: client;
-        display: none;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.8;
       }
       @media (min-width: 860px) {
-        .work-row .client {
-          display: block;
-          font-family: "IBM Plex Mono", monospace;
-          font-size: 11px;
-          letter-spacing: 0.16em;
-          text-transform: uppercase;
-          opacity: 0.75;
-        }
+        .work-row .client { letter-spacing: 0.16em; }
       }
       .work-row .desc {
+        margin: 0;
         grid-area: desc;
-        font-size: 14.5px;
+        font-size: 16px;
         line-height: 1.5;
         color: var(--ink-soft);
         max-width: 52ch;
       }
       .work-row:hover .desc, .work-row:focus-within .desc { color: inherit; opacity: 0.78; }
-      .work-row .client-mobile {
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 10px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        opacity: 0.7;
-        display: block;
-        margin-top: 6px;
-      }
-      @media (min-width: 860px) { .work-row .client-mobile { display: none; } }
       .work-row .arrow {
         grid-area: arrow;
         display: none;
@@ -252,10 +237,6 @@
       }
       @media (min-width: 860px) { .work-row .arrow { display: block; } }
       .work-row:hover .arrow, .work-row:focus-within .arrow { opacity: 1; transform: translateX(0); }
-      @media (min-width: 860px) {
-        .earlier { grid-template-columns: 240px 1fr 1fr; column-gap: 28px; }
-      }
-      @media (min-width: 860px) { .earlier .item { padding-top: 16px; } }
 
       /* ---------- Elsewhere ---------- */
       .links { border-top: 1px solid var(--rule-strong); }
@@ -268,11 +249,10 @@
         border-bottom: 1px solid var(--rule);
         text-decoration: none;
         color: inherit;
-        transition: background-color 160ms ease, color 160ms ease, padding-left 160ms ease;
+        transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
       }
       @media (min-width: 860px) {
         .link-row { grid-template-columns: 64px 1fr 1fr auto; column-gap: 28px; padding: 28px 12px 28px 0; }
-        .link-row:hover { padding-left: 12px; }
       }
       .link-row:hover, .link-row:focus-visible {
         background: var(--hover-bg);
@@ -313,25 +293,68 @@
       }
       .foot-inner .accent { color: var(--accent); }
 
-      /* ---------- Reveal motion ----------
-         Elements render fully visible by default. The script "arms" only
-         the elements below the current fold with a small downward offset,
-         and each one rises into place as it approaches the viewport. The
-         motion is transform-only — content is never opacity-hidden, so it
-         stays readable in every rendering (captures, print, no-scroll). */
-      .reveal.armed {
-        transform: translateY(18px);
-        transition: transform 620ms cubic-bezier(0.22, 0.61, 0.21, 1);
+      /* Cinematic entrance, then scroll-scrubbed work rows.
+         The static page is fully readable when scripting or motion is disabled. */
+      .skip {
+        position: fixed; top: 12px; left: 12px; z-index: 20;
+        padding: 12px 18px; color: var(--paper); background: var(--ink);
+        transform: translateY(-180%); border-radius: 6px;
       }
-      .reveal.armed.in { transform: none; }
+      .skip:focus { transform: none; }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+      .work-row:focus-visible, .link-row:focus-visible { outline-offset: -3px; }
+      .work-row .title, .link-row .what, .link-row .arr {
+        transition: transform 420ms var(--ease);
+      }
+      @media (hover: hover) and (pointer: fine) {
+        .link-row:hover .arr { transform: translate(4px, -4px); }
+      }
+      @keyframes hero-unfold {
+        from { transform: translateY(76px) scale(.96); opacity: 0; }
+        to { transform: none; opacity: 1; }
+      }
+      @keyframes detail-arrive {
+        from { transform: translateY(38px); opacity: 0; }
+        to { transform: none; opacity: 1; }
+      }
+      @keyframes punctuation-pop {
+        0% { transform: scale(.2); opacity: 0; }
+        62% { transform: scale(1.16); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      @media screen and (prefers-reduced-motion: no-preference) {
+        .hero .kicker { animation: detail-arrive 820ms var(--ease) both; }
+        .hero .line { transform-origin: left bottom; animation: hero-unfold 1.22s var(--ease) 80ms both; }
+        .hero .line:nth-child(2) { animation-delay: 205ms; }
+        .hero .period { display: inline-block; transform-origin: center bottom; animation: punctuation-pop 840ms var(--ease) 440ms both; }
+        .hero .line:nth-child(2) .period { animation-delay: 585ms; }
+        .hero-sub { animation: detail-arrive 1.12s var(--ease) 325ms both; }
+        @keyframes row-enter {
+          from {opacity:0; transform:translateY(28px)}
+          to {opacity:1; transform:none}
+        }
+        .reveal.pending {opacity:0}
+        .reveal.arriving {animation:row-enter 620ms var(--ease) both}
+        .reveal:focus-within,.reveal:target {animation:none;opacity:1}
+      }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
-        .reveal.armed { transform: none; transition: none; }
-        .work-row, .link-row, .work-row .arrow { transition: none; }
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+        .scroll-motion .reveal, .scroll-motion .hero .display, .scroll-motion .hero-sub { translate: none !important; opacity: 1 !important; }
+        .work-row .title, .link-row .what, .link-row .arr, .work-row .arrow { transform: none !important; }
+      }
+      @media print {
+        .scroll-motion .reveal, .scroll-motion .hero .display, .scroll-motion .hero-sub { translate: none !important; opacity: 1 !important; animation: none !important; }
+      }
+      @media (max-width: 420px) {
+        h1.display { font-size: clamp(46px, 15vw, 64px); }
+        .hero .line { transform-origin: left center; }
+        .section-head { flex-wrap: wrap; gap: 12px; }
       }
     </style>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <div class="frame">
 
       <!-- Top rule -->
@@ -347,11 +370,12 @@
       </header>
 
       <!-- Hero -->
-      <div class="hero">
+      <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
         <p class="kicker mono">
           <span><span class="accent">§</span>&nbsp; Portfolio</span>
         </p>
-        <h1 class="display">
+        <h1 class="display" id="hero-title">
           <span class="line">Hello<span class="period">.</span></span>
           <span class="line">I am Morris<span class="period">.</span></span>
         </h1>
@@ -369,7 +393,7 @@
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- 01 Selected Work -->
       <section class="block" aria-labelledby="work-h">
@@ -383,7 +407,7 @@
         <div class="work-table">
           <a class="work-row reveal" href="https://apps.apple.com/us/app/whatsapp-messenger/id310633997" target="_blank" rel="noopener">
             <span class="no">01</span>
-            <div class="title">WhatsApp<span class="client-mobile">Meta</span></div>
+            <div class="title">WhatsApp</div>
             <span class="client">Meta</span>
             <p class="desc">Simple, reliable, private messaging and calling — free, end-to-end encrypted, used by over 2 billion people in 180+ countries.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -391,7 +415,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/amazon-alexa/id944011620" target="_blank" rel="noopener">
             <span class="no">02</span>
-            <div class="title">Amazon Alexa<span class="client-mobile">Amazon</span></div>
+            <div class="title">Amazon Alexa</div>
             <span class="client">Amazon</span>
             <p class="desc">Manage Alexa-enabled devices, control music and your smart home, keep lists, reminders and timers on the go — hands-free.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -399,7 +423,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/nike/id1095459556" target="_blank" rel="noopener">
             <span class="no">03</span>
-            <div class="title">Nike<span class="client-mobile">Nike</span></div>
+            <div class="title">Nike</div>
             <span class="client">Nike</span>
             <p class="desc">Your personal guide to Nike and Jordan: member-exclusive access to the latest styles and sneaker drops, rewards and tailored picks.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -407,7 +431,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/nike-training-club/id301521403" target="_blank" rel="noopener">
             <span class="no">04</span>
-            <div class="title">Nike Training Club<span class="client-mobile">Nike</span></div>
+            <div class="title">Nike Training Club</div>
             <span class="client">Nike</span>
             <p class="desc">Free training from Nike's top trainers — strength, conditioning, yoga and recovery programs for gym or home.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -415,7 +439,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/nike-run-club/id387771637" target="_blank" rel="noopener">
             <span class="no">05</span>
-            <div class="title">Nike Run Club<span class="client-mobile">Nike</span></div>
+            <div class="title">Nike Run Club</div>
             <span class="client">Nike</span>
             <p class="desc">Run tracking with guided runs, expert training plans from 5K to marathon, and challenges with a global community.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -423,7 +447,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/ranked10/id1364172790" target="_blank" rel="noopener">
             <span class="no">06</span>
-            <div class="title">Ranked<span class="client-mobile">Ranked Media</span></div>
+            <div class="title">Ranked</div>
             <span class="client">Ranked Media</span>
             <p class="desc">Upload. Share. Rank. A social app for ranking content and finding the next viral thing.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -431,7 +455,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/cedars-sinai-my-cs-link/id1034088603" target="_blank" rel="noopener">
             <span class="no">07</span>
-            <div class="title">My CS-Link<span class="client-mobile">Cedars-Sinai Medical Center</span></div>
+            <div class="title">My CS-Link</div>
             <span class="client">Cedars-Sinai Medical Center</span>
             <p class="desc">Cedars-Sinai's flagship patient app: message your care team, check results, manage visits and access your health records.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -439,7 +463,7 @@
 
           <a class="work-row reveal" href="https://apporchard.epic.com/Gallery?id=797" target="_blank" rel="noopener">
             <span class="no">08</span>
-            <div class="title">iOS FHIR Template<span class="client-mobile">Cedars-Sinai Medical Center</span></div>
+            <div class="title">iOS FHIR Template</div>
             <span class="client">Cedars-Sinai Medical Center</span>
             <p class="desc">Open-source template for iOS apps using OAuth2.0 and the HL7 FHIR standard to reach multiple EMR systems.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -447,7 +471,7 @@
 
           <a class="work-row reveal" href="https://apps.apple.com/us/app/steezy-studio-learn-to-dance/id1296001664" target="_blank" rel="noopener">
             <span class="no">09</span>
-            <div class="title">Steezy<span class="client-mobile">Steezy</span></div>
+            <div class="title">Steezy</div>
             <span class="client">Steezy</span>
             <p class="desc">Learn to dance step-by-step with 1,000+ classes from world-class instructors, beginner to expert.</p>
             <span class="arrow" aria-hidden="true">→</span>
@@ -487,6 +511,8 @@
         </nav>
       </section>
 
+      </main>
+
       <!-- Footer -->
       <footer>
         <div class="foot-inner mono">
@@ -498,42 +524,44 @@
     </div>
 
     <script>
-      // Live Bay Area clock (America/Los_Angeles)
-      (function () {
-        var el = document.getElementById("clock");
-        if (!el) return;
-        var fmt = new Intl.DateTimeFormat("en-US", {
-          timeZone: "America/Los_Angeles",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: false
+      // One shared formatter; pause the clock while the tab is hidden.
+      (() => {
+        const clock = document.getElementById("clock");
+        if (!clock) return;
+        const formatter = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/Los_Angeles", hour: "2-digit",
+          minute: "2-digit", second: "2-digit", hourCycle: "h23"
         });
-        function tick() { el.textContent = fmt.format(new Date()); }
-        tick();
-        setInterval(tick, 1000);
+        let timer;
+        const tick = () => { clock.textContent = formatter.format(new Date()); };
+        const sync = () => {
+          clearInterval(timer);
+          if (!document.hidden) { tick(); timer = setInterval(tick, 1000); }
+        };
+        document.addEventListener("visibilitychange", sync);
+        sync();
       })();
 
-      // Subtle scroll reveal: arm only what sits below the fold right now,
-      // then reveal each element as it approaches the viewport.
-      (function () {
-        var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
-        if (!("IntersectionObserver" in window) || !items.length) return;
-        var fold = window.innerHeight || document.documentElement.clientHeight;
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) {
-              e.target.classList.add("in");
-              io.unobserve(e.target);
-            }
-          });
-        }, { threshold: 0, rootMargin: "0px 0px 20% 0px" });
-        items.forEach(function (n) {
-          if (n.getBoundingClientRect().top > fold - 24) {
-            n.classList.add("armed");
-            io.observe(n);
+      // Leave visible content in place. Animate each subsequent row once.
+      (() => {
+        if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const observer = new IntersectionObserver(entries => {
+          for (const {target, isIntersecting} of entries) {
+            if (!isIntersecting) continue;
+            observer.unobserve(target);
+            if (target.classList.replace('pending','arriving'))
+              target.addEventListener('animationend', () => target.classList.remove('arriving'), {once:true});
           }
         });
+        const rows = [...document.querySelectorAll('.reveal')].filter(row => row.getBoundingClientRect().top >= innerHeight);
+        for (const row of rows) {
+          row.classList.add('pending');
+          observer.observe(row);
+          row.addEventListener('focusin', () => {
+            observer.unobserve(row);
+            row.classList.remove('pending','arriving');
+          }, {once:true});
+        }
       })();
     </script>
   </body>
